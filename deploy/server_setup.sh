@@ -8,7 +8,8 @@
 # It asks you two things: to open a Tailscale login link, and for the Pi's password (once).
 # Safe to run again if it stops part way.
 #
-#  1. system packages, automatic security updates (reboot at 04:00 UTC if one needs it)
+#  1. system packages, automatic security updates (reboot at 04:00 UTC if one needs it),
+#     and a 2 GB swap file on a server with under 2 GB of RAM
 #  2. user artem (same paths as on the Pi), SSH keys only
 #  3. Tailscale (name alphalab-1) and a firewall: SSH and Tailscale in, nothing else
 #  4. the code and its venv
@@ -45,6 +46,11 @@ EOF
 timedatectl set-timezone UTC
 systemctl enable --now systemd-timesyncd 2>/dev/null || true
 mkdir -p /var/log/journal && systemctl restart systemd-journald
+if [ ! -f /swapfile ] && [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1900000 ]; then
+    echo "small server: adding a 2 GB swap file so pip and the runs never run out of memory"
+    fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap -q /swapfile && swapon /swapfile
+    echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
 python3 -c 'import sys; assert sys.version_info >= (3, 11), sys.version' \
     || { echo "Python 3.11 or newer is needed (use the Debian 13 image)" >&2; exit 1; }
 
