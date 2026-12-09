@@ -39,6 +39,10 @@ Design decisions for AlphaLab, newest at the bottom. Each one says what was deci
 
 The rule is fixed now, before the shakedown data exists, so the decision can't be bent to fit what we'd like.
 
+**Update · Wed 9 Dec 2026 · decided early: a cloud server.** **Status:** accepted.
+Artem is travelling from 15 Dec to 7 Jan with the Pi switched off and no Wi-Fi, so the shakedown cannot run on the Pi at all, and the official run (11 Jan – 2 Apr) also crosses February half-term and the start of the Easter holidays. The soak test on the Pi (23 Nov – 9 Dec) reached 30.8% uptime; every outage was a manual shutdown, and the engine caught up cleanly after each one (0 errors), so the software is ready but the host isn't. Applying the 99% rule to a shakedown that is known in advance to be offline would decide nothing, so the move is made now.
+Decision: the engine runs on a Hetzner Cloud CAX11 (Arm64, Debian 13, in Dad's name, about €5 a month with server backups), set up by `deploy/server_setup.sh` after `deploy/pi_handover.sh` stops the Pi's engine, so only one engine ever runs. The 99% rule stays as the Gate 2 check, now applied to the server's shakedown uptime. The Pi stays as a spare and dev box, with a full copy of the data up to the handover.
+
 ---
 
 ## D3 · Start date and length
